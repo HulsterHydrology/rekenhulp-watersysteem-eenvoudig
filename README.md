@@ -4,6 +4,8 @@ Handig hulpmiddel bij het ontwerpen van een watersysteem: reken snel een waterga
 
 **[Open de tool](https://hulsterhydrology.github.io/rekenhulp-watersysteem-eenvoudig/)**
 
+[Bekijk de uitleg in 2 minuten](https://youtu.be/IKbZvTlhcZ0) (YouTube)
+
 - **Watergang:** waterstand, verval, verhang en stroomsnelheid, met optioneel dwarsprofiel en drooglegging.
 - **Duiker:** opstuwing, lucht en stroomsnelheid, met een vergelijking van andere maten.
 - **Stuw:** waterstand, benodigde breedte of benodigde kruinhoogte.
