@@ -1,0 +1,11 @@
+# Alles blijft lokaal, behalve wat hieronder met ! staat.
+# De map input bevat documenten van anderen en mag nooit online.
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/index.html
+!/hydraulica_eenvoudig.html
+!/toets/
+/toets/*
+!/toets/toets.py

@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<!-- Hydraulica eenvoudig. Copyright (c) 2026 Niels de Hulster, Hulster Hydrology. MIT-licentie: https://opensource.org/license/mit. Zonder garantie; de maker is niet aansprakelijk. -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hydraulica eenvoudig</title>
+<style>
+:root{--ink:#1c2b33;--zacht:#5a6b74;--lijn:#d5dde0;--vlak:#f4f7f7;--water:#2f7fa8;--water-l:#cfe5ef;--grond:#a58a63;--grond-l:#e9dfcf;--goed:#22704a;--fout:#b3402a}
+*{box-sizing:border-box}
+.inv:has([aria-invalid]){border-color:var(--fout);box-shadow:0 0 0 1px var(--fout)}
+body{margin:0;font:16px/1.5 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:#fff}
+main,header{max-width:1100px;margin:0 auto;padding:0 20px}
+header{padding-top:22px}
+h1{font-size:1.45rem;margin:0}
+h2{font-size:1.1rem;margin:0 0 10px}
+h3{font-size:1rem;margin:22px 0 6px}
+p{margin:0 0 10px;max-width:72ch}
+.let{border-left:3px solid var(--water);padding-left:10px;margin:0}
+.zacht,small{color:var(--zacht)}
+small{display:block;font-size:.84rem;line-height:1.35}
+nav{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--lijn);margin:16px 0 22px}
+nav button{font:inherit;border:0;background:none;padding:9px 16px;color:var(--zacht);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+nav button[aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--water)}
+.debiet{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--vlak);padding:12px 16px;border-radius:6px;margin-top:14px}
+.debiet label{font-weight:600}
+.kolommen{display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:36px}
+@media(max-width:800px){.kolommen{grid-template-columns:minmax(0,1fr)}}
+.veld{display:grid;grid-template-columns:1fr 120px;gap:2px 10px;align-items:center;margin-bottom:11px}
+.veld.breed{grid-template-columns:1fr}
+.veld small{grid-column:1/-1}
+.inv{display:flex;align-items:center;border:1px solid #a9b7bd;border-radius:4px;background:#fff}
+.inv input{flex:1;min-width:0;border:0;background:none;padding:6px 4px 6px 8px;font:inherit;text-align:right;border-radius:4px}
+.inv span{padding:0 8px 0 2px;color:var(--zacht);font-size:.85rem;white-space:nowrap}
+select{font:inherit;padding:6px;border:1px solid #a9b7bd;border-radius:4px;background:#fff;color:var(--ink);max-width:100%;width:100%}
+.debiet .inv{width:130px}.debiet select{width:auto}
+:focus-visible{outline:2px solid var(--water);outline-offset:1px}
+.uit{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px 22px;margin-bottom:14px}
+.uit div{border-top:2px solid var(--water);padding-top:6px}
+.uit b{display:block;font-size:1.5rem;line-height:1.25;font-weight:600}
+.uit span{font-size:.88rem;color:var(--zacht)}
+.goed{color:var(--goed)}.nietgoed{color:var(--fout)}
+.melding{border-left:4px solid var(--fout);background:#fbefec;padding:8px 12px;margin:0 0 12px;max-width:none}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.94rem}
+th,td{text-align:right;padding:5px 10px;border-bottom:1px solid var(--lijn)}
+th{font-weight:600;vertical-align:bottom}th:first-child,td:first-child{text-align:left}
+tbody td:first-child{min-width:150px}
+tr.kies td{background:var(--water-l)}
+.tabel{overflow-x:auto}
+svg{width:100%;height:auto;display:block;margin:6px 0}
+svg text{font:13px "Segoe UI",system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+svg .as{font-size:12px;fill:var(--zacht);stroke:none}
+.acties{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}.acties .knop{margin:0}.acties input{font:inherit;padding:6px 8px;border:1px solid #a9b7bd;border-radius:4px;flex:1;min-width:190px;max-width:300px}
+.knop{font:inherit;padding:7px 14px;border:1px solid var(--water);background:#fff;color:#1d5f80;border-radius:4px;cursor:pointer;margin-top:18px}
+details{margin-top:18px;border-top:1px solid var(--lijn);padding-top:10px}
+summary{cursor:pointer;color:#1d5f80;font-weight:600}
+details h3{margin:16px 0 4px}
+details ul{margin:6px 0;padding-left:20px}details li{max-width:72ch}
+.schat{margin:8px 0 0;padding:0 16px;border:0}.schat>div{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 0}.schat select{width:auto}.schat .inv{width:120px}.schat .knop{margin:0}
+.mv{max-width:360px;margin-top:10px}
+.lijst{max-height:340px;overflow:auto}
+.formule{font-family:Cambria,Georgia,serif;font-size:1.08rem;background:var(--vlak);padding:8px 14px;margin:6px 0 10px;overflow-x:auto;white-space:nowrap}
+#uitleg li{max-width:72ch;margin-bottom:4px}
+[hidden]{display:none!important}
+footer{max-width:1100px;margin:36px auto 0;padding:0 20px 24px}footer p{border-top:1px solid var(--lijn);padding-top:12px;margin:0;max-width:none;font-size:.9rem}footer a{color:#1d5f80}
+@media print{nav,.knop,.schat,.acties{display:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Hydraulica eenvoudig</h1>
+<p class="zacht">Stationaire berekening van één watergang, duiker of stuw.</p>
+<p class="let"><b>Indicatief.</b> Reken de uitkomst altijd na, of vraag een hydroloog of die klopt. Gebruik is op eigen risico; de maker is niet aansprakelijk.</p>
+<div class="debiet"><label for="Q">Debiet</label>
+<div class="inv"><input id="Q" inputmode="decimal" autocomplete="off" value="0,10"></div>
+<select id="Qe" aria-label="Eenheid debiet"><option value="1">m³/s</option><option value="0.001">l/s</option><option value="0.016666666666666666">m³/min</option><option value="0.0002777777777777778">m³/uur</option></select>
+<span class="zacht" id="Qom"></span></div>
+<details class="schat"><summary>Debiet onbekend? Schat het uit het oppervlak</summary>
+<div><div class="inv"><input id="opp" inputmode="decimal" autocomplete="off" value="100" aria-label="Oppervlak"><span>ha</span></div>
+<select id="norm" aria-label="Soort gebied"><option value="1.5">Natte, drainagebehoeftige grond, polder (1,5 l/s/ha)</option><option value="1">Zandgrond, matig nat, Gt IV en V (1,0 l/s/ha)</option><option value="0.67">Zandgrond, vrij droog, Gt V* en VI (0,67 l/s/ha)</option><option value="0.33">Zandgrond, droog, Gt VII (0,33 l/s/ha)</option></select>
+<b id="schatQ"></b><button class="knop" id="neem">Neem over als debiet</button></div>
+<small>Afvoer die 1 à 2 dagen per jaar voorkomt, voor onverhard landelijk gebied. De normale winterafvoer is ongeveer de helft. Heeft het waterschap een eigen afvoernorm, gebruik dan die. Bron: Cultuurtechnisch Vademecum, blz. 780.</small></details>
+<nav role="tablist">
+<button role="tab" data-tab="watergang" aria-selected="true">Watergang</button>
+<button role="tab" data-tab="duiker" aria-selected="false">Duiker</button>
+<button role="tab" data-tab="stuw" aria-selected="false">Stuw</button>
+<button role="tab" data-tab="uitleg" aria-selected="false">Formules en grenzen</button>
+</nav>
+</header>
+<main>
+<section id="watergang" class="kolommen"><div class="in"></div><div><div class="res" aria-live="polite"></div>
+<div class="acties"><button class="knop" data-beeld>Kopieer als afbeelding (A5)</button><button class="knop" data-kopieer>Kopieer als tekst</button><input data-naam maxlength="60" autocomplete="off" aria-label="Naam of locatie op de afbeelding" placeholder="Naam of locatie (mag leeg)"></div>
+<details id="w_dwars"><summary>Dwarsprofiel</summary><div class="mv"></div><div class="fig"></div></details>
+<details id="w_lijst"><summary>Verhanglijn als tabel</summary><button class="knop" data-verhang>Kopieer verhanglijn voor Excel</button><div class="lijst"></div></details>
+<details><summary>Praktijkwaarden uit het Cultuurtechnisch Vademecum</summary><div class="prk"></div></details></div></section>
+<section id="duiker" class="kolommen" hidden><div class="in"></div><div><div class="res" aria-live="polite"></div>
+<div class="acties"><button class="knop" data-beeld>Kopieer als afbeelding (A5)</button><button class="knop" data-kopieer>Kopieer als tekst</button><input data-naam maxlength="60" autocomplete="off" aria-label="Naam of locatie op de afbeelding" placeholder="Naam of locatie (mag leeg)"></div>
+<details><summary>Praktijkwaarden uit het Cultuurtechnisch Vademecum</summary><div class="prk"></div></details></div></section>
+<section id="stuw" class="kolommen" hidden><div class="in"></div><div><div class="res" aria-live="polite"></div>
+<div class="acties"><button class="knop" data-beeld>Kopieer als afbeelding (A5)</button><button class="knop" data-kopieer>Kopieer als tekst</button><input data-naam maxlength="60" autocomplete="off" aria-label="Naam of locatie op de afbeelding" placeholder="Naam of locatie (mag leeg)"></div>
+<details><summary>Praktijkwaarden uit het Cultuurtechnisch Vademecum</summary><div class="prk"></div></details></div></section>
+<section id="uitleg" hidden>
+<h2>Disclaimer en aansprakelijkheid</h2>
+<p>Deze tool is bedoeld voor een eerste, indicatieve berekening. Fouten in de tool of in de invoer zijn niet uit te sluiten. Reken de uitkomst altijd na of laat een hydroloog controleren of die klopt, voordat je er een ontwerp, vergunning of besluit op baseert.</p>
+<p>Gebruik is geheel op eigen risico. De tool wordt gratis aangeboden zoals die is, zonder enige garantie op juistheid, volledigheid of geschiktheid voor een bepaald doel. De maker is, voor zover de wet dat toelaat, niet aansprakelijk voor directe of indirecte schade door het gebruik van de tool, de uitkomsten of kopieën daarvan.</p>
+<p>De tool is niet gemaakt of goedgekeurd door Deltares, de Cultuurtechnische vereniging of een waterschap.</p>
+<h2 style="margin-top:26px">Waar je op moet letten</h2>
+<ul>
+<li>De berekening is stationair: het debiet is constant in de tijd en over de hele lengte. Berging en afvlakking van een piek zitten er niet in.</li>
+<li>De ruwheid van een watergang is de grootste onzekerheid. Kijk daarom altijd ook naar de begroeide situatie.</li>
+<li>Het peil benedenstrooms bepaalt de uitkomst sterk. Gebruik het peil dat hoort bij het gekozen debiet, niet automatisch het streefpeil.</li>
+<li>De tool rekent geen uitspoeling, sterkte, stabiliteit of vispassage door.</li>
+</ul>
+<h2 style="margin-top:26px">Watergang</h2>
+<p>Verhanglijn vanaf benedenstrooms, in 600 stappen, met behoud van energie en wrijving volgens Strickler:</p>
+<div class="formule">z₁ + v₁²/2g = z₂ + v₂²/2g + Δx · (S₁ + S₂)/2 &nbsp;&nbsp; met &nbsp; S = v² / (k<sub>s</sub>² · R<sup>4/3</sup>)</div>
+<p>k<sub>s</sub> is de ruwheid volgens Strickler. Dit is dezelfde waarde als k<sub>M</sub> en als 1/n van Manning. Hoe lager k<sub>s</sub>, hoe ruwer de watergang.</p>
+<p>Evenwichtsdiepte: de diepte waarbij S gelijk is aan het bodemverhang. Die bestaat alleen als de bodem afloopt.</p>
+<h2 style="margin-top:26px">Duiker</h2>
+<p>Voor een volle duiker geldt:</p>
+<div class="formule">Δz = (ξ<sub>in</sub> + ξ<sub>wrijving</sub> + ξ<sub>uit</sub>) · v²/2g &nbsp;&nbsp; ξ<sub>wrijving</sub> = 2gL/(k<sub>s</sub>² R<sup>4/3</sup>) &nbsp;&nbsp; ξ<sub>uit</sub> = (1 − A<sub>duiker</sub>/A<sub>watergang</sub>)²</div>
+<p>Zonder opgegeven nat oppervlak van de watergang geldt ξ<sub>uit</sub> = 1. Dat is de veilige kant.</p>
+<p>Bij een deels gevulde duiker volgt de tool de waterlijn door de duiker heen, met dezelfde verliezen.</p>
+<p>De snelheid is de hoogste gemiddelde snelheid in de duiker. Lucht is de hoogte tussen het opgegeven peil en de binnenbovenkant.</p>
+<h2 style="margin-top:26px">Stuw</h2>
+<p>Vrije overstort, met h₁ en h₂ de waterstand boven de kruin aan boven- en benedenstroomse kant:</p>
+<div class="formule">Q = 1,705 · m · B · h₁<sup>3/2</sup></div>
+<p>Verdronken, zodra h₂ &gt; ⅔ h₁:</p>
+<div class="formule">Q = m · B · h₂ · √(2g · (h₁ − h₂))</div>
+<p>Een scherpe kruin wordt al beïnvloed zodra het benedenpeil boven de kruin komt (Villemonte):</p>
+<div class="formule">Q = 1,705 · m · B · h₁<sup>3/2</sup> · (1 − (h₂/h₁)<sup>3/2</sup>)<sup>0,385</sup></div>
+<p>De aanstroomsnelheid is verwaarloosd. Gebruik bij een bestaande stuw liever een gemeten m of de waarde van de leverancier. Verlaag m bij duidelijke insnoering langs de zijkanten.</p>
+<h2 style="margin-top:26px">Openbare bronnen en controle</h2>
+<p>Deze tool gebruikt alleen openbaar beschikbare bronnen:</p>
+<ul>
+<li>Cultuurtechnisch Vademecum, Cultuurtechnische vereniging, 1988, deel V: praktijkwaarden en formules.</li>
+<li>SOBEK User Manual, Deltares: controle van de formules.</li>
+<li>Beleidsregel 7, dammen met duikers, Hoogheemraadschap De Stichtse Rijnlanden: de vooringevulde 5 mm opstuwing.</li>
+<li>Villemonte, 1947: verdronken scherpe stuw.</li>
+<li>Chow, 1959, en de modelbeschrijving Aa-dal Zuid, 2020: gangbare ruwheid.</li>
+<li>Keur, integrale inrichtingscriteria oppervlaktewateren, Hoogheemraadschap van Rijnland, 2006 (vervallen): stroomsnelheid en talud bij veen.</li>
+</ul>
+<p>De berekeningen zijn nagerekend met de formules uit de SOBEK-handleiding en met voorbeelden uit het Vademecum. Bij een deels gevulde duiker en een verdronken scherpe stuw rekent de tool iets voorzichtiger dan SOBEK.</p>
+<p>Het Vademecum geeft richtwaarden. Eisen van het waterschap gaan altijd voor.</p>
+</section>
+</main>
+<footer><p class="zacht">Vragen, of zie je een andere toepassing? Mail de ontwikkelaar: <a href="mailto:niels@hulsterhydrology.nl">niels@hulsterhydrology.nl</a><br>Versie <span id="versie"></span>. Gratis te gebruiken en te delen (MIT-licentie).</p></footer>
+
+<script id="kern">
+// Rekenkern: SI-eenheden (m, m3/s), geen afhankelijkheden. Wordt apart getoetst, zie map toets.
+const Hydro=(()=>{
+const g=9.81;
+// nulpunt van f op [a,b], met f(a)<=0<=f(b)
+const nul=(f,a,b)=>{for(let i=0;i<100&&b-a>1e-13;i++){const m=(a+b)/2;f(m)<0?a=m:b=m}return(a+b)/2};
+// Doorsneden: y = waterdiepte boven (slib)bodem -> A nat oppervlak, P natte omtrek, T breedte waterspiegel
+const trapezium=(b,m)=>({top:Infinity,geo:y=>({A:(b+m*y)*y,P:b+2*y*Math.sqrt(1+m*m),T:b+2*m*y})});
+const rond=(D,s=0)=>{
+  const seg=z=>{z=Math.min(Math.max(z,0),D);const t=2*Math.acos(1-2*z/D);return{A:D*D/8*(t-Math.sin(t)),P:D*t/2,T:D*Math.sin(t/2)}};
+  const o=seg(s);
+  return{top:D-s,geo:y=>{const w=seg(y+s);return{A:w.A-o.A,P:w.P-o.P+o.T,T:y+s>=D?0:w.T}}};
+};
+const rechthoek=(b,h,s=0)=>{const H=h-s;return{top:H,geo:y=>y<H?{A:b*y,P:b+2*y,T:b}:{A:b*H,P:2*b+2*H,T:0}}};
+const verhangS=(Q,d,ks,y)=>{const{A,P}=d.geo(y);return Q*Q/(ks(y)**2*A*A*(A/P)**(4/3))};
+const kop=(Q,d,y)=>(Q/d.geo(y).A)**2/(2*g);
+const grensdiepte=(Q,d)=>{
+  const f=y=>{const{A,T}=d.geo(y);return g*A**3-Q*Q*T};
+  let hi=d.top;
+  if(hi===Infinity){hi=1;while(f(hi)<0)hi*=2}
+  else if(f(hi*(1-1e-9))<0)return hi;
+  return nul(f,0,hi);
+};
+const evenwichtsdiepte=(Q,d,ks,ib)=>{
+  if(!(ib>0))return null;
+  const f=y=>ib-verhangS(Q,d,ks,y);
+  let hi=1;while(f(hi)<0)hi*=2;
+  return nul(f,1e-6,hi);
+};
+// Verhanglijn van benedenstrooms (x=0) naar bovenstrooms (x=L), stromend water
+const verhanglijn=({Q,d,ks,zben,zbov,L,y0,N=200})=>{
+  const yc=grensdiepte(Q,d),dx=L/N;let y=Math.max(y0,yc),kritiek=y0<yc;
+  const lijn=[{x:0,zb:zben,y}];
+  for(let i=1;i<=N;i++){
+    const zb=zben+(zbov-zben)*i/N, vorige=lijn[i-1];
+    const E=vorige.zb+y+kop(Q,d,y)+dx/2*verhangS(Q,d,ks,y);
+    const f=t=>zb+t+kop(Q,d,t)-dx/2*verhangS(Q,d,ks,t)-E;
+    if(f(yc)>0){y=yc;kritiek=true}
+    else{let hi=Math.max(yc,y)+1;while(f(hi)<0)hi=2*hi+1;y=nul(f,yc,hi)}
+    lijn.push({x:i*dx,zb,y});
+  }
+  return{lijn,yc,kritiek};
+};
+const watergang=({Q,b,m,L,zbov,zben,peil=null,ks})=>{
+  const d=trapezium(b,m),ib=(zbov-zben)/L,yn=evenwichtsdiepte(Q,d,ks,ib);
+  if(peil===null&&yn===null)return{fout:'De evenwichtsdiepte bestaat alleen als de bodem naar benedenstrooms afloopt.'};
+  const r=verhanglijn({Q,d,ks,zben,zbov,L,y0:peil===null?yn:peil-zben,N:600});
+  const pt=r.lijn.map(p=>{const G=d.geo(p.y);return{...p,z:p.zb+p.y,v:Q/G.A,T:G.T}}),a=pt[0],e=pt[pt.length-1];
+  const g0=d.geo(a.y);
+  return{pt,yn,C:ks(a.y)*(g0.A/g0.P)**(1/6),yc:r.yc,kritiek:r.kritiek||(yn!==null&&yn<r.yc),zben:a.z,zbov:e.z,verval:e.z-a.z,verhang:(e.z-a.z)/L,
+    vmax:Math.max(...pt.map(p=>p.v)),vmin:Math.min(...pt.map(p=>p.v))};
+};
+// Aw = nat oppervlak watergang benedenstrooms; null = oneindig groot (xi_uit = 1)
+const duiker=({Q,d,L,bokbov,bokben,slib=0,peil,ks,xin,Aw=null})=>{
+  const y2=peil-(bokben+slib),yc=grensdiepte(Q,d),K=()=>ks;
+  const xuit=y=>Aw===null?1:Math.max(0,1-d.geo(y).A/Aw)**2;
+  const f=y=>y+(1-xuit(y))*kop(Q,d,y)-y2;
+  const vrij=y2<yc, y0=vrij||f(yc)>0?yc:nul(f,yc,y2);
+  const r=verhanglijn({Q,d,ks:K,zben:bokben+slib,zbov:bokbov+slib,L,y0});
+  const e=r.lijn[r.lijn.length-1];
+  const zbov=e.zb+e.y+(1+xin)*kop(Q,d,e.y);
+  return{zbov,opstuwing:zbov-peil,vmax:Math.max(...r.lijn.map(p=>Q/d.geo(p.y).A)),vrij,kritiek:r.kritiek||vrij,lijn:r.lijn};
+};
+const c0=(2/3)**1.5*Math.sqrt(g); // 1,705
+// m = afvoercoefficient; scherp = beinvloed zodra h2 > 0 (Villemonte), anders verdronken vanaf h2 = 2/3 h1
+const stuwQ=({m,B,kruin,z1,z2,scherp})=>{
+  const h1=z1-kruin,h2=Math.max(0,z2-kruin);
+  if(h1<=0||h1<=h2)return 0;
+  if(!scherp&&h2>2/3*h1)return m*B*h2*Math.sqrt(2*g*(h1-h2));
+  const vrij=c0*m*B*h1**1.5;
+  return scherp?vrij*(1-(h2/h1)**1.5)**0.385:vrij;
+};
+const stuwPeil=({Q,...s})=>{const f=z1=>stuwQ({...s,z1})-Q,lo=Math.max(s.kruin,s.z2);let d=1;while(f(lo+d)<0)d*=2;return nul(f,lo,lo+d)};
+const stuwBreedte=({Q,...s})=>{const q=stuwQ({...s,B:1});return q>0?Q/q:null};
+const stuwKruin=({Q,...s})=>{if(s.z1<=s.z2)return null;const f=k=>Q-stuwQ({...s,kruin:k});let d=1;while(f(s.z1-d)>0){d*=2;if(d>1e4)return null}return nul(f,s.z1-d,s.z1)};
+return{g,trapezium,rond,rechthoek,grensdiepte,evenwichtsdiepte,verhanglijn,watergang,duiker,stuwQ,stuwPeil,stuwBreedte,stuwKruin};
+})();
+</script>
+<script>
+const $=s=>document.querySelector(s);
+// Leest een getal zoals mensen het typen. Komma is altijd decimaal; een punt ook, tenzij het duizendtallen zijn.
+// '1.000' kan 1 of 1000 betekenen: dan niet gokken (twijfel), behalve bij hoogtes in m NAP.
+const leesGetal=(tekst,hoogte=false)=>{
+  let t=String(tekst).trim().replace(/[\u2212\u2013\u2014]/g,'-').replace(/[\u00a0\u202f\u2009]/g,' ').replace(/^([+-])\s+/,'$1').replace(/^\+/,'');
+  if(/^-?\d{1,3}( \d{3})+([.,]\d+)?$/.test(t))t=t.replace(/ /g,'');
+  if(t.includes(',')&&t.includes('.')){
+    if(/^-?\d{1,3}(\.\d{3})+,\d+$/.test(t))t=t.replace(/\./g,'').replace(',','.');
+    else if(/^-?\d{1,3}(,\d{3})+\.\d+$/.test(t))t=t.replace(/,/g,'');
+    else return{v:NaN};
+  }else if(/^-?\d{1,3}(\.\d{3}){2,}$/.test(t))t=t.replace(/\./g,'');
+  else if(!hoogte&&/^[1-9]\d{0,2}\.\d{3}$/.test(t))return{v:NaN,twijfel:[+t,+t.replace('.','')]};
+  else t=t.replace(',','.');
+  return{v:/^-?(\d+\.?\d*|\.\d+)$/.test(t)?+t:NaN};
+};
+// Toegestane invoer per veld; alles daarbuiten is vrijwel zeker een typefout of verkeerde eenheid
+const GRENS={opp:[.01,1e5],w_peil:[-20,350],w_L:[1,50000],w_b:[.1,200],w_m:[0,10],w_zbov:[-20,350],w_zben:[-20,350],w_mv:[-20,350],w_ks:[3,100],
+  d_D:[.1,6],d_b:[.1,20],d_h:[.1,10],d_L:[.5,2000],d_bokbov:[-20,350],d_bokben:[-20,350],d_peil:[-20,350],d_ks:[20,120],d_slib:[0,5],d_Aw:[.05,1000],d_nop:[0,1000],d_nlc:[0,200],
+  s_m:[.4,1.6],s_B:[.05,200],s_kruin:[-20,350],s_z1:[-20,350],s_z2:[-20,350]};
+const hoogteveld=id=>GRENS[id]&&GRENS[id][0]===-20;
+const nf=(x,n)=>{if(!Number.isFinite(x))throw new Error('geen getal');const s=x.toLocaleString('nl-NL',{minimumFractionDigits:n,maximumFractionDigits:n,useGrouping:false});return /^-0(,0*)?$/.test(s)?s.slice(1):s};
+const nap=x=>nf(x,3);
+// veld: [id, label, eenheid, standaard, toelichting, minimum (exclusief), minimum inclusief?]
+const veld=(id,l,e,v,h='')=>`<div class="veld" id="v_${id}"><label for="${id}">${l}</label><div class="inv"><input id="${id}" inputmode="decimal" autocomplete="off" value="${v}"><span>${e}</span></div>${h?`<small>${h}</small>`:''}</div>`;
+const keuze=(id,l,o)=>`<div class="veld breed" id="v_${id}"><label for="${id}">${l}</label><select id="${id}">${o.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></div>`;
+const kop3=t=>`<h3>${t}</h3>`;
+
+$('#watergang .in').innerHTML='<h2>Watergang</h2>'+
+ keuze('w_modus','Wat weet je van de waterstand?',[['peil','Peil benedenstrooms is bekend'],['even','Geen peil bekend: evenwichtsdiepte']])+
+ veld('w_peil','Peil benedenstrooms','m NAP','-1,00')+
+ veld('w_L','Lengte','m','1000')+
+ veld('w_b','Bodembreedte','m','1,00')+
+ veld('w_m','Talud 1 :','','1,5','Horizontaal per meter verticaal')+
+ veld('w_zbov','Bodem bovenstrooms','m NAP','-1,60')+
+ veld('w_zben','Bodem benedenstrooms','m NAP','-1,60')+
+ keuze('w_ruw','Begroeiing',[['30','Schoon (ks = 30)'],['20','Licht begroeid (ks = 20)'],['15','Matig begroeid (ks = 15)'],['10','Sterk begroeid (ks = 10)'],['eigen','Eigen waarde ks']])+
+ veld('w_ks','Ruwheid k<sub>s</sub>','m<sup>⅓</sup>/s','25','Strickler: hoe lager, hoe ruwer');
+$('#w_dwars .mv').innerHTML=veld('w_mv','Maaiveld','m NAP','','Mag leeg blijven. Met maaiveld zie je ook de drooglegging.');
+$('#duiker .in').innerHTML='<h2>Duiker</h2>'+
+ keuze('d_vorm','Vorm',[['rond','Rond'],['recht','Rechthoekig']])+
+ veld('d_D','Diameter, inwendig','m','0,90')+
+ veld('d_b','Breedte, inwendig','m','1,50')+veld('d_h','Hoogte, inwendig','m','1,00')+
+ veld('d_L','Lengte','m','12')+
+ veld('d_bokbov','Binnenonderkant bovenstrooms','m NAP','-1,60')+
+ veld('d_bokben','Binnenonderkant benedenstrooms','m NAP','-1,60')+
+ veld('d_peil','Peil benedenstrooms','m NAP','-1,00')+
+ keuze('d_mat','Materiaal',[['75','Beton (ks = 75)'],['100','Pvc, glad (ks = 100)'],['40','Gegolfd staal (ks = 40)'],['eigen','Eigen waarde ks']])+
+ veld('d_ks','Ruwheid k<sub>s</sub>','m<sup>⅓</sup>/s','75')+
+ keuze('d_in','Instroming',[['std','Gebruikelijk (ξ = 0,6 rond, 0,5 rechthoekig)'],['0.9','Buis steekt uit (ξ = 0,9)'],['0.25','Afgeschuinde rand (ξ = 0,25)']])+
+ kop3('Verfijning')+
+ veld('d_slib','Slib of grond in de duiker','m','0')+
+ veld('d_Aw','Nat oppervlak watergang','m²','','Benedenstrooms. Leeg is de veilige kant.')+
+ kop3('Toetswaarden')+
+ veld('d_nop','Opstuwing hoogstens','mm','5')+
+ veld('d_nlc','Lucht minstens','cm','10','Eisen van het waterschap gaan voor.');
+$('#stuw .in').innerHTML='<h2>Stuw</h2>'+
+ keuze('s_modus','Wat wil je weten?',[['peil','Peil bovenstrooms'],['breedte','Benodigde kruinbreedte'],['kruin','Benodigde kruinhoogte']])+
+ keuze('s_type','Type kruin',[['1,1','Ontwerp, type nog niet bekend (m = 1,1)'],['1,16','Klepstuw (m = 1,16)'],['0,85','Brede kruin, scherpe hoeken (m = 0,85)'],['0,9','Brede kruin, afgeronde hoeken (m = 0,9)'],['1,11','Scherpe kruin, goed belucht (m = 1,11)']])+
+ veld('s_m','Afvoercoëfficiënt m','','1,1')+
+ veld('s_B','Kruinbreedte','m','2,00')+
+ veld('s_kruin','Kruinhoogte','m NAP','-0,50')+
+ veld('s_z1','Peil bovenstrooms','m NAP','-0,30','Het hoogste peil dat je bij dit debiet toestaat')+
+ veld('s_z2','Peil benedenstrooms','m NAP','-1,00');
+
+// Leest velden; verzamelt fouten in gewone taal
+const kort=x=>String(x).replace('.',',');
+const lees=(ids,fouten)=>{const o={};for(const[id,,leeg]of ids){const el=$('#'+id),t=el.value.trim();
+  if(leeg&&t===''){o[id]=null;el.removeAttribute('aria-invalid');continue}
+  const naam=$(`label[for=${id}]`).textContent.replace(/( 1)? :$/,''),{v,twijfel}=leesGetal(t,hoogteveld(id));
+  const e=$('#v_'+id)?$('#v_'+id+' .inv span').textContent.trim():'';let fout='';
+  if(twijfel)fout=`dit kan ${kort(twijfel[0])} of ${twijfel[1]} zijn. Typ ${twijfel[1]}, of ${nf(twijfel[0],3)} met een komma.`;
+  else if(isNaN(v))fout=t===''?'vul een getal in.':'vul alleen een getal in, zonder letters of eenheid.';
+  else if(id==='Q'){if(!(v>0))fout='vul een getal groter dan 0 in.';else if(v*+$('#Qe').value>500)fout='dit is meer dan 500 m³/s. Klopt de eenheid?';else if(v*+$('#Qe').value<1e-5)fout='dit is vrijwel nul. Klopt de eenheid?'}
+  else if(v<GRENS[id][0]||v>GRENS[id][1])fout=`vul een waarde in tussen ${kort(GRENS[id][0])} en ${kort(GRENS[id][1])}${e?' '+e:''}.`;
+  el.toggleAttribute('aria-invalid',!!fout);
+  if(fout)fouten.push(`${naam}: ${fout}`);
+  o[id]=v}return o};
+const meld=l=>l.map(t=>`<p class="melding">${t}</p>`).join('');
+const blok=l=>`<div class="uit">${l.map(([b,s,k=''])=>`<div><b class="${k}">${b}</b><span>${s}</span></div>`).join('')}</div>`;
+const tabel=(kop,rij,kies=-1)=>`<div class="tabel"><table><thead><tr>${kop.map(k=>`<th>${k}</th>`).join('')}</tr></thead><tbody>${rij.map((r,i)=>`<tr${i===kies?' class="kies"':''}>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const VERSIE='0.9'; // ook in README.md bijwerken
+const teken={}; // per tab: functie die de figuur op gewenste breedte tekent
+const zicht=(id,aan)=>{$('#v_'+id).hidden=!aan};
+const debiet=f=>{const o=lees([['Q','>0']],f);return o.Q*+$('#Qe').value};
+
+let schat=null;
+function toonWatergang(){
+  const even=$('#w_modus').value==='even',eigen=$('#w_ruw').value==='eigen';
+  zicht('w_peil',!even);zicht('w_ks',eigen);
+  const f=[],Q=debiet(f),i=lees([...(even?[]:[['w_peil']]),['w_L','>0'],['w_b','>0'],['w_m','>=0'],['w_zbov'],['w_zben'],...(eigen?[['w_ks','>0']]:[])],f);
+  if(!f.length&&!even&&i.w_peil<=i.w_zben)f.push('Het peil benedenstrooms ligt niet boven de bodem.');
+  const uit=$('#watergang .res');lijst=null;dwars=null;$('#w_lijst').hidden=$('#w_dwars').hidden=true;praktijkW(null);if(f.length){uit.innerHTML=meld(f);return}
+  const reken=ks=>Hydro.watergang({Q,b:i.w_b,m:i.w_m,L:i.w_L,zbov:i.w_zbov,zben:i.w_zben,peil:even?null:i.w_peil,ks:()=>ks});
+  const ks=eigen?i.w_ks:+$('#w_ruw').value,r=reken(ks);
+  if(r.fout){uit.innerHTML=meld([r.fout]);return}
+  const w=[];
+  if(r.kritiek)w.push('Het water stroomt hier ergens schietend of op de grens daarvan. Deze berekening is daar niet voor bedoeld; de uitkomst is niet bruikbaar voor ontwerp.');
+  const e=r.pt[r.pt.length-1],a=r.pt[0];
+  if(i.w_zbov<i.w_zben)w.push('De bodem ligt bovenstrooms lager dan benedenstrooms. Controleer of je ze niet hebt omgewisseld.');
+  if(Math.max(a.y,e.y)>5)w.push(`De waterdiepte is ${nf(Math.max(a.y,e.y),1)} m. Controleer de hoogtes en de mintekens.`);
+  const soorten=[['Schoon',30],['Licht begroeid',20],['Matig begroeid',15],['Sterk begroeid',10],...(eigen?[['Eigen waarde',ks]]:[])];
+  const rijen=soorten.map(([n,k])=>{const s=reken(k);return[`${n} (ks&nbsp;=&nbsp;${nf(k,k%1?1:0)})`,nap(s.zbov),nf(s.verval*100,1),nf(s.verhang*1e5,1),nf(s.vmax,2)]});
+  uit.innerHTML=meld(w)+blok([[nap(r.zbov)+' m','NAP, waterstand bovenstrooms'],[nf(r.verval*100,1)+' cm',`verval over ${nf(i.w_L,0)} m`],[nf(r.verhang*1e5,1)+' cm/km','gemiddeld verhang'],[nf(r.vmax,2)+' m/s','hoogste gemiddelde stroomsnelheid']])+
+   (teken.watergang=(W,H)=>tekenLangs(r,i,W,H))(680)+
+   tabel(['','Benedenstrooms','Bovenstrooms'],[['Waterstand (m NAP)',nap(a.z),nap(e.z)],['Waterdiepte (m)',nf(a.y,2),nf(e.y,2)],['Breedte waterspiegel (m)',nf(a.T,2),nf(e.T,2)],['Stroomsnelheid (m/s)',nf(a.v,2),nf(e.v,2)]])+
+   kop3('Invloed van begroeiing')+tabel(['','Peil bovenstrooms (m NAP)','Verval (cm)','Verhang (cm/km)','Snelheid (m/s)'],rijen,$('#w_ruw').selectedIndex);
+  lijst=r.pt.filter((_,k)=>k%12===0);$('#w_lijst').hidden=false;
+  $('#w_lijst .lijst').innerHTML=tabel(['Afstand (m)','Bodemhoogte (m NAP)','Waterstand (m NAP)'],lijst.map(p=>[nf(p.x,1),nap(p.zb),nap(p.z)]))+'<small>Afstand gemeten vanaf benedenstrooms.</small>';
+  toonDwars(e,i);praktijkW(r,ks);
+}
+let lijst=null,dwars=null;
+// ronde aswaarden tussen a en b, ongeveer n stuks
+const schaal=(a,b,n)=>{const g=(b-a)/n,e=10**Math.floor(Math.log10(g)),st=[1,2,5,10].map(k=>k*e).find(k=>k>=g*.8),d=Math.max(0,-Math.floor(Math.log10(st)+1e-9)),u=[];for(let k=Math.ceil(a/st-1e-6);k*st<=b+st*1e-6;k++)u.push([k*st,nf(k*st,d)]);return u};
+const raster=(x0,x1,Y,lo,hi,n)=>schaal(lo,hi,n).map(([z,s])=>`<line x1="${x0}" x2="${x1}" y1="${Y(z).toFixed(1)}" y2="${Y(z).toFixed(1)}" stroke="var(--ink)" stroke-opacity=".13"/><text class="as" x="${x0-7}" y="${(Y(z)+4).toFixed(1)}" text-anchor="end">${s}</text>`).join('')+`<text class="as" x="${x0-7}" y="12" text-anchor="end">m NAP</text>`;
+function tekenLangs(r,i,W,H=262){
+  const l=58,rr=W-14,t0=22,b0=H-50,p=r.pt,e=p[p.length-1],zs=p.flatMap(q=>[q.zb,q.z]),lo=Math.min(...zs),hi=Math.max(...zs),s=(hi-lo)/(b0-t0-46),onder=lo-24*s,boven=hi+22*s;
+  const X=x=>l+(rr-l)*x/i.w_L,Y=z=>t0+(boven-z)/s,lijn=k=>p.map(q=>`${X(q.x).toFixed(1)},${Y(q[k]).toFixed(1)}`).join(' '),steil=p.some(q=>X(q.x)<l+55&&Y(r.zben)-Y(q.z)>6);
+  return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Lengteprofiel met bodem en waterstand"><polygon points="${lijn('z')} ${rr},${Y(e.zb)} ${l},${Y(p[0].zb)}" fill="var(--water-l)"/><polygon points="${lijn('zb')} ${rr},${b0} ${l},${b0}" fill="var(--grond-l)"/>${raster(l,rr,Y,onder,boven,5)}${schaal(0,i.w_L,5).map(([x,n])=>`<line x1="${X(x).toFixed(1)}" x2="${X(x).toFixed(1)}" y1="${t0}" y2="${b0+4}" stroke="var(--ink)" stroke-opacity=".13"/><text class="as" x="${X(x).toFixed(1)}" y="${b0+18}" text-anchor="middle">${n}</text>`).join('')}<polyline points="${lijn('zb')}" fill="none" stroke="var(--grond)" stroke-width="2"/><polyline points="${lijn('z')}" fill="none" stroke="var(--water)" stroke-width="2.5"/>
+  <text x="${l+6}" y="${Y(r.zben)+(steil?17:-7)}">${nap(r.zben)}</text><text x="${rr-4}" y="${Y(r.zbov)-7}" text-anchor="end">${nap(r.zbov)}</text><text x="${l+6}" y="${Y(p[0].zb)+16}" style="stroke:none">bodem ${nf(p[0].zb,2)}</text><text x="${rr-4}" y="${Y(e.zb)+16}" text-anchor="end" style="stroke:none">bodem ${nf(e.zb,2)}</text><text class="as" x="${(l+rr)/2}" y="${H-8}" text-anchor="middle">← stroomrichting · afstand vanaf benedenstrooms (m) · hoogte overdreven</text></svg>`;
+}
+// Dwarsprofiel bovenstrooms: daar staat het water het hoogst. Een fout maaiveld houdt de rest niet tegen.
+function toonDwars(e,i){
+  $('#w_dwars').hidden=false;
+  const f=[],mv=lees([['w_mv','',true]],f).w_mv;
+  if(!f.length&&mv!==null&&mv<=e.zb)f.push('Maaiveld: dit ligt niet boven de bodem van de watergang.');
+  if(f.length){$('#w_dwars .fig').innerHTML=meld(f);return}
+  const A=e.y*(i.w_b+i.w_m*e.y),droog=mv===null?null:mv-e.z;
+  dwars={A,droog,teken:(W,Hmax)=>tekenDwars(e,i,mv,A,W,Hmax)};
+  $('#w_dwars .fig').innerHTML=(droog!==null&&droog<0?meld([`Het water staat bovenstrooms ${nf(-droog*100,0)} cm boven maaiveld. De berekening houdt geen rekening met water dat over het land stroomt.`]):'')+dwars.teken(680,260)+
+   `<small>Profiel bovenstrooms, waar het water het hoogst staat. ${droog===null?'':'De drooglegging is de hoogte van het maaiveld boven het water; richtwaarden staan bij de praktijkwaarden. '}Het talud is ${droog===null?'boven water':'tot het maaiveld'} doorgetrokken.</small>`;
+}
+function tekenDwars(e,i,mv,A,W,Hmax){
+  const l=58,rr=W-14,t0=24,B=rr-l,m=i.w_m,zb=e.zb,top=mv===null?e.z+.35*e.y:Math.max(mv,e.z),bt=i.w_b+2*m*((mv===null?top:mv)-zb),mid=(l+rr)/2;
+  // schaal 1:1 als dat leesbaar is, anders hoogte overdrijven
+  const vr=Hmax-t0-44-24-(mv===null?0:18);let sx=(B-120)/Math.max(bt,e.T),sy=vr/(top-zb);const gelijk=sy<=sx||sx*(top-zb)>=.45*vr&&sx*e.y>=44;
+  if(gelijk)sx=sy=Math.min(sx,sy);
+  const y1=t0+(mv===null?0:18),b0=y1+(top-zb)*sy+24,H=b0+44,Y=z=>y1+(top-z)*sy,X=x=>mid+x*sx,g=mv===null?top:mv,wl=Y(e.z),half=B/2/sx;
+  const n=x=>x.toFixed(1),onder=zb-24/sy,boven=top+(y1-t0)/sy,rand=mv!==null&&e.z>mv,w0=rand?l:X(-e.T/2),w1=rand?rr:X(e.T/2),my=(wl+Y(zb))/2;
+  const maat=(x,a,b)=>`<path d="M${n(x-5)} ${n(a)}h10M${n(x)} ${n(a)}V${n(b)}M${n(x-5)} ${n(b)}h10" fill="none" stroke="var(--ink)" stroke-width="1.2"/>`;
+  const oever=k=>`${n(X(k*bt/2))},${n(Y(g))} ${n(X(k*i.w_b/2))},${n(Y(zb))}`,links=oever(-1),rechts=oever(1).split(' ').reverse().join(' ');
+  const xd=X(e.T/2)-8,past=xd+9+130<rr;
+  // labels in het water; past dat niet, dan ernaast (smal) of erboven (ondiep)
+  const tekst=(x,y,s,a='start')=>`<text x="${n(x)}" y="${n(y)}" text-anchor="${a}">${s}</text>`,peil=nap(e.z),br=`breedte ${nf(e.T,2)} m`,di=`diepte ${nf(e.y,2)} m`,op=`nat oppervlak ${nf(A,2)} m²`;
+  const smal=e.T*sx<Math.min(230,2*(mid-l-153)),ondiep=Y(zb)-wl<38,krap=mv!==null&&!rand&&wl-Y(mv)<34,xs=X(-e.T/2)-12;
+  const maten=smal?maat(xs,wl,Y(zb))+['peil '+peil,br,di,op].map((s,k)=>tekst(xs-9,Y(zb)+10-(3-k)*16,s,'end')).join('')
+    :maat(mid-78,wl,Y(zb))+(ondiep?tekst(mid-68,wl-24,`${peil}, ${br}`)+tekst(mid-68,wl-7,`${di}, ${op}`)
+    :tekst(mid-68,my-4,di)+tekst(mid-68,my+13,op)+(krap?tekst(w0+12,wl-7,`${peil}, ${br}`):tekst(mid,wl-7,`${peil}, ${br}`,'middle')));
+  return`<svg viewBox="0 0 ${W} ${n(H)}" role="img" aria-label="Dwarsprofiel bovenstrooms met waterstand"><rect x="${l}" y="${n(wl)}" width="${B}" height="${n(b0-wl)}" fill="var(--water-l)"/><polygon points="${l},${n(Y(g))} ${links} ${rechts} ${rr},${n(Y(g))} ${rr},${n(b0)} ${l},${n(b0)}" fill="var(--grond-l)"/>${raster(l,rr,Y,onder,boven,5)}${schaal(-half,half,6).map(([x,s])=>`<line x1="${n(X(x))}" x2="${n(X(x))}" y1="${t0}" y2="${n(b0+4)}" stroke="var(--ink)" stroke-opacity=".13"/><text class="as" x="${n(X(x))}" y="${n(b0+18)}" text-anchor="middle">${s}</text>`).join('')}
+  <polyline points="${mv===null?'':`${l},${n(Y(g))} `}${links} ${rechts}${mv===null?'':` ${rr},${n(Y(g))}`}" fill="none" stroke="var(--grond)" stroke-width="2"/><line x1="${n(w0)}" x2="${n(w1)}" y1="${n(wl)}" y2="${n(wl)}" stroke="var(--water)" stroke-width="2.5"/>
+  ${maten}<text x="${mid}" y="${n(Y(zb)+17)}" text-anchor="middle" style="stroke:none">bodem ${nf(zb,2)}</text>
+  ${mv===null?'':`<text x="${l+6}" y="${n(Y(mv)+(rand?16:-6))}">maaiveld ${nf(mv,2)}</text>`}${mv!==null&&!rand?`${maat(xd,Y(mv),wl)}<text x="${n(past?xd+9:xd-9)}" y="${n((Y(mv)+wl)/2+4)}" text-anchor="${past?'start':'end'}">drooglegging ${nf(mv-e.z,2)} m</text>`:''}
+  <text class="as" x="${mid}" y="${n(H-8)}" text-anchor="middle">afstand uit het midden (m) · ${gelijk?'hoogte en breedte op gelijke schaal':'hoogte overdreven'}</text></svg>`;
+}
+
+function toonDuiker(){
+  const rond=$('#d_vorm').value==='rond',eigen=$('#d_mat').value==='eigen';
+  zicht('d_D',rond);zicht('d_b',!rond);zicht('d_h',!rond);zicht('d_ks',eigen);
+  const f=[],Q=debiet(f),i=lees([...(rond?[['d_D','>0']]:[['d_b','>0'],['d_h','>0']]),['d_L','>0'],['d_bokbov'],['d_bokben'],['d_peil'],...(eigen?[['d_ks','>0']]:[]),['d_slib','>=0'],['d_Aw','>0',true],['d_nop','>=0'],['d_nlc','>=0']],f);
+  const hoogte=rond?i.d_D:i.d_h;
+  if(!f.length){if(i.d_slib>=hoogte)f.push('De duiker zit helemaal vol slib.');else if(i.d_peil<=i.d_bokben+i.d_slib)f.push('Het peil benedenstrooms ligt niet boven de bodem van de duiker.')}
+  const uit=$('#duiker .res');praktijkD(null);if(f.length){uit.innerHTML=meld(f);return}
+  const ks=eigen?i.d_ks:+$('#d_mat').value,xin=$('#d_in').value==='std'?(rond?.6:.5):+$('#d_in').value;
+  const reken=(b,h)=>{const d=rond?Hydro.rond(h,i.d_slib):Hydro.rechthoek(b,h,i.d_slib);
+    const r=Hydro.duiker({Q,d,L:i.d_L,bokbov:i.d_bokbov,bokben:i.d_bokben,slib:i.d_slib,peil:i.d_peil,ks,xin,Aw:i.d_Aw});
+    // lucht bij het peil: maatgevend is de laagste binnenbovenkant
+    r.lucht=Math.min(i.d_bokbov,i.d_bokben)+h-i.d_peil;r.pct=r.lucht/h*100;r.A=d.geo(d.top).A;
+    r.okO=r.opstuwing*1000<=i.d_nop+1e-9;r.okL=r.lucht*100>=i.d_nlc-1e-9;return r};
+  const r=reken(i.d_b,hoogte),w=[];
+  if(i.d_Aw!==null&&i.d_Aw<r.A)w.push('Het nat oppervlak van de watergang is kleiner dan de duiker. Controleer de invoer.');
+  if(i.d_bokbov<i.d_bokben)w.push('De duiker loopt op in de stroomrichting. Controleer of je de hoogtes niet hebt omgewisseld.');
+  if(r.lucht<-3)w.push('De duiker ligt meer dan 3 m onder het peil. Controleer de hoogtes en de mintekens.');
+  if(r.kritiek)w.push('Het water stroomt in of uit de duiker met grenssnelheid of sneller. Bij zulke omstandigheden is de opstuwing minder nauwkeurig. Kies een grotere duiker of laat dit apart doorrekenen.');
+  const kl=ok=>ok?'goed':'nietgoed',vol=r.lucht<=0;
+  const maten=rond?[.3,.4,.5,.6,.7,.8,.9,1,1.25,1.5,1.8,2]:[1,1.25,1.5,2,2.5,3,4,5];
+  const eigenMaat=rond?i.d_D:i.d_b;if(!maten.some(x=>Math.abs(x-eigenMaat)<1e-9))maten.push(eigenMaat);maten.sort((a,b)=>a-b);
+  const rijen=maten.filter(x=>!rond||x>i.d_slib&&i.d_peil>i.d_bokben+i.d_slib).map(x=>[x,rond?reken(0,x):reken(x,hoogte)]);
+  uit.innerHTML=meld(w)+blok([[nf(r.opstuwing*1000,1)+' mm',`opstuwing, ${r.okO?'voldoet':'voldoet niet'} (hoogstens ${nf(i.d_nop,0)} mm)`,kl(r.okO)],
+    [vol?'geen lucht':nf(r.lucht*100,0)+' cm',vol?`bovenkant ligt ${nf(-r.lucht*100,0)} cm onder het peil, ${r.okL?'voldoet':'voldoet niet'}`:`lucht bij het peil (${nf(r.pct,0)}% van de hoogte), ${r.okL?'voldoet':'voldoet niet'}`,kl(r.okL)],
+    [nf(r.vmax,2)+' m/s','stroomsnelheid in de duiker'],[nap(r.zbov)+' m','NAP, waterstand bovenstrooms']])+
+    (teken.duiker=W=>tekenDuiker(rond,i,hoogte,W))(680)+
+    kop3(rond?'Andere diameters, zelfde binnenonderkant':'Andere breedtes, zelfde hoogte')+
+    tabel([rond?'Diameter (m)':'Breedte (m)','Opstuwing (mm)','Snelheid (m/s)','Lucht (cm)','Voldoet'],rijen.map(([x,s])=>[nf(x,2),(s.opstuwing>1?'meer dan 1000':nf(s.opstuwing*1000,1))+(s.kritiek?' *':''),nf(s.vmax,2),s.lucht>0?nf(s.lucht*100,0):'geen',s.okO&&s.okL?'<span class="goed">ja</span>':`<span class="nietgoed">nee: ${[!s.okO&&'opstuwing',!s.okL&&'lucht'].filter(Boolean).join(', ')}</span>`]),rijen.findIndex(([x])=>Math.abs(x-eigenMaat)<1e-9))+
+    (rijen.some(([,s])=>s.kritiek)?'<small>* grenssnelheid of sneller, waarde is indicatief</small>':'');praktijkD(r,hoogte,rond);
+}
+function tekenDuiker(rond,i,h,W){
+  const b=rond?h:i.d_b,s=Math.min(150/h,Math.min(300,W-350)/b),w=b*s,hh=h*s,cx=W/2-12,y0=20,top=Math.min(i.d_bokbov,i.d_bokben)+h,bok=top-h;
+  const Y=z=>y0+(top-z)*s,wl=Math.max(y0,Math.min(y0+hh,Y(i.d_peil))),sl=Y(bok+i.d_slib);
+  const vorm=rond?`<circle cx="${cx}" cy="${y0+hh/2}" r="${hh/2}"`:`<rect x="${cx-w/2}" y="${y0}" width="${w}" height="${hh}"`;
+  return`<svg viewBox="0 0 ${W} 195" role="img" aria-label="Doorsnede van de duiker met waterstand"><defs><clipPath id="kl">${vorm}/></clipPath></defs><g clip-path="url(#kl)"><rect x="0" y="0" width="680" height="195" fill="#fff"/><rect x="0" y="${wl}" width="680" height="195" fill="var(--water-l)"/><rect x="0" y="${sl}" width="680" height="195" fill="var(--grond)"/><line x1="0" x2="680" y1="${wl}" y2="${wl}" stroke="var(--water)" stroke-width="2.5"/></g>${vorm} fill="none" stroke="#6b787e" stroke-width="5"/>
+  <text x="${cx+w/2+16}" y="${y0+6}">bovenkant ${nf(top,2)} m NAP</text><text x="${cx+w/2+16}" y="${y0+hh+2}">onderkant ${nf(bok,2)} m NAP</text><text x="${cx-w/2-16}" y="${wl+5}" text-anchor="end">peil ${nf(i.d_peil,2)} m NAP</text></svg>`;
+}
+
+function toonStuw(){
+  const mo=$('#s_modus').value,scherp=$('#s_type').value==='1,11',breed=/^0/.test($('#s_type').value);
+  zicht('s_z1',mo!=='peil');zicht('s_B',mo!=='breedte');zicht('s_kruin',mo!=='kruin');
+  const f=[],Q=debiet(f),i=lees([['s_m','>0'],...(mo!=='breedte'?[['s_B','>0']]:[]),...(mo!=='kruin'?[['s_kruin']]:[]),...(mo!=='peil'?[['s_z1']]:[]),['s_z2']],f);
+  if(!f.length&&mo!=='peil'&&i.s_z1<=i.s_z2)f.push('Het peil bovenstrooms moet hoger zijn dan het peil benedenstrooms.');
+  if(!f.length&&mo==='breedte'&&i.s_z1<=i.s_kruin)f.push('Het peil bovenstrooms moet hoger zijn dan de kruin.');
+  const uit=$('#stuw .res');praktijkS(null);if(f.length){uit.innerHTML=meld(f);return}
+  const s={m:i.s_m,scherp,z2:i.s_z2,B:i.s_B,kruin:i.s_kruin,z1:i.s_z1};
+  if(mo==='peil')s.z1=Hydro.stuwPeil({Q,...s});
+  if(mo==='breedte')s.B=Hydro.stuwBreedte({Q,...s});
+  if(mo==='kruin')s.kruin=Hydro.stuwKruin({Q,...s});
+  const h1=s.z1-s.kruin,h2=Math.max(0,s.z2-s.kruin),verdronken=scherp?h2>0:h2>2/3*h1,w=[];
+  if(verdronken)w.push(`Het benedenpeil remt de afvoer over de stuw (verdronken). De bovenwaterstand stijgt dan mee met het benedenpeil. Met een ${mo==='kruin'?'bredere':'hogere'} kruin wordt de overstort weer vrij.`);
+  if(s.z1-s.z2>5||h1>2)w.push('Het verval of de overstorthoogte is erg groot. Controleer de hoogtes en de mintekens.');
+  if(h1<.03)w.push('De overstorthoogte is kleiner dan 3 cm. De formule is dan onnauwkeurig.');
+  const hoofd={peil:[nap(s.z1)+' m','NAP, waterstand bovenstrooms'],breedte:[nf(s.B,2)+' m','benodigde kruinbreedte'],kruin:[nap(s.kruin)+' m','NAP, benodigde kruinhoogte']}[mo];
+  const rijen=[.1,.25,.5,1,1.25].map(p=>{const q=p*Q,k=Hydro.stuwKruin({...s,Q:q});return[`${nf(p*100,0)}%`,nf(q*1000,0),nap(Hydro.stuwPeil({...s,Q:q})),k===null?'n.v.t.':nap(k)]});
+  uit.innerHTML=meld(w)+blok([hoofd,[nf(h1*100,1)+' cm','overstorthoogte boven de kruin'],[nf((s.z1-s.z2)*100,1)+' cm','verval over de stuw'],[verdronken?'verdronken':'vrij',verdronken?`benedenpeil ${nf(h2/h1*100,0)}% van de overstorthoogte`:'overstort, benedenpeil heeft geen invloed',verdronken?'nietgoed':'goed']])+
+   (teken.stuw=W=>tekenStuw(s,breed,W))(680)+kop3('Gedrag bij andere debieten')+
+   tabel(['Debiet','l/s','Vaste kruin: peil bovenstrooms (m NAP)',`Regelbare kruin: hoogte voor peil ${nap(s.z1)} (m NAP)`],rijen,3)+
+   '<small>Het benedenpeil is hier voor elk debiet gelijk gehouden. De laatste kolom geeft het benodigde regelbereik van een beweegbare stuw.</small>';praktijkS(h1,Q/s.B);
+}
+function tekenStuw(s,breed,W){
+  const lo=Math.min(s.kruin,s.z2),span=Math.max(s.z1-lo,.05),bodem=lo-span*.6,l=58,rr=W-14,t0=34,b0=200,Y=z=>t0+(s.z1-z)/(s.z1-bodem)*(b0-t0),d=breed?56:8;
+  const cx=l+(W-l)*.47,x0=cx-d/2,x1=cx+d/2,u=Y(s.z2),o=Y(s.z1),k=Y(s.kruin),h1=s.z1-s.kruin; // links benedenstrooms, rechts bovenstrooms
+  const maat=(x,a,b)=>`<path d="M${x-5} ${a}h10M${x} ${a}V${b}M${x-5} ${b}h10" fill="none" stroke="var(--ink)" stroke-width="1.2"/>`,stip=(a,b,y)=>`<line x1="${a}" x2="${b}" y1="${y}" y2="${y}" stroke="var(--ink)" stroke-width="1" stroke-dasharray="4 4" stroke-opacity=".55"/>`;
+  const xv=x0-62,xo=x1+16;
+  return`<svg viewBox="0 0 ${W} 244" role="img" aria-label="Zijaanzicht van de stuw met waterstanden"><rect x="${x1}" y="${o}" width="${rr-x1}" height="${b0-o}" fill="var(--water-l)"/><rect x="${l}" y="${u}" width="${x0-l}" height="${b0-u}" fill="var(--water-l)"/><path d="M${x1} ${o} Q${x0} ${o} ${x0-40} ${u} L${x0} ${u} L${x0} ${k} L${x1} ${k}Z" fill="var(--water-l)"/>${raster(l,rr,Y,bodem,s.z1+(t0-22)/(b0-t0)*(s.z1-bodem),5)}<path d="M${rr} ${o} H${x1} Q${x0} ${o} ${x0-40} ${u} H${l}" fill="none" stroke="var(--water)" stroke-width="2.5"/><rect x="${x0}" y="${k}" width="${d}" height="${b0-k}" fill="#6b787e"/><rect x="${l}" y="${b0}" width="${rr-l}" height="14" fill="var(--grond-l)"/>
+  ${stip(xv-10,x1,o)}${stip(x1,rr,k)}${maat(xv,o,u)}${maat(xo,o,k)}
+  <text x="${xv-9}" y="${(o+u)/2+4}" text-anchor="end">verval ${nf((s.z1-s.z2)*100,1)} cm</text><text x="${xo+9}" y="${Math.max((o+k)/2+4,o+17)}">overstort ${nf(h1*100,1)} cm</text>
+  <text x="${l+6}" y="${u+17}">${nap(s.z2)}</text><text x="${rr-4}" y="${o-8}" text-anchor="end">${nap(s.z1)}</text><text x="${rr-4}" y="${k+16}" text-anchor="end">kruin ${nap(s.kruin)}</text><text class="as" x="${(l+rr)/2}" y="234" text-anchor="middle">← stroomrichting · kruinbreedte ${nf(s.B,2)} m · bodem en lengte schematisch</text></svg>`;
+}
+
+// Richtwaarden: Cultuurtechnisch Vademecum 1988, deel V (bladzijden in de tekst)
+const GROND=[['Klei, leem, löss',.6,.8,'1 : 1 tot 1 : 2'],['Vast veen',.3,.6,'1 : 1 tot 1 : 2'],['Zavel, vast zand',.3,.6,'1 : 1,5 tot 1 : 2,5'],['Grof zand',.2,.5,'1 : 1,5 tot 1 : 3'],['Fijn zand',.15,.3,'1 : 2 tot 1 : 4'],['Slap veen',.15,.3,'1 : 2 tot 1 : 4']];
+const oordeel=(v,a,b)=>v<=a?'<span class="goed">eronder</span>':v<=b?'binnen de marge':'<span class="nietgoed">te hoog</span>';
+const VOOR='<p class="zacht">Dit zijn richtwaarden. Eisen van het waterschap gaan voor.</p>';
+function praktijkW(r,ks){
+  $('#watergang .prk').innerHTML=VOOR+kop3('Toelaatbare stroomsnelheid en talud')+
+   tabel(['Grondsoort','Hoogstens (m/s)',...(r?[`Jouw ${nf(r.vmax,2)} m/s`]:[]),'Talud onder water'],GROND.map(([n,a,b,t])=>[n,`${nf(a,2)} tot ${nf(b,2)}`,...(r?[oordeel(r.vmax,a,b)]:[]),t]))+
+   '<small>Blz. 783 en 791.</small>'+
+   '<ul><li>Fijn zand en slap veen krijgen in het Vademecum dezelfde waarden. Rijnland hanteerde voor beide 0,10 m/s, dus strenger, maar gaf veen wel een steiler talud dan zand: 1 : 2 tegen 1 : 3 (Keur 2006, inmiddels vervallen).</li><li>Twijfel je tussen slap en vast veen, reken dan met slap veen. Liggen er verschillende lagen in het profiel, ga dan uit van de laag die het snelst uitspoelt.</li><li>Als ontwerpsnelheid in zand- en veengebieden noemt het Vademecum 0,30 m/s voor kleine watergangen en 0,50 m/s bij meer dan 1 m diepte (blz. 791). Voor slap veen en fijn zand is dat laatste meer dan de tabel toelaat.</li><li>In de IJsselmeerpolders gold 0,25 m/s bij hoge afvoer (blz. 550).</li></ul>'+
+   kop3('Ruwheid k<sub>s</sub> naar begroeiing')+
+   tabel(['Toestand','k<sub>s</sub>'],[['Zeer schoon','30 tot 45'],['Schoon','20 tot 35'],['Licht begroeid','15 tot 25'],['Matig begroeid','10 tot 20'],['Vrij sterk begroeid','5 tot 16'],['Zeer sterk begroeid','minder dan 10']])+
+   '<small>Blz. 785. De hoogste waarden gelden voor een regelmatig profiel.</small>'+
+   `<ul><li>Gangbaar voor een ontwerp is 30 in de winter en 15 in de zomer (modelstudie Aa-dal Zuid). Chow geeft 33 voor een schone, rechte waterloop.</li><li>Kies bij diep water niet vanzelf een hogere k<sub>s</sub>. De diepte telt al mee via de hydraulische straal. Het Vademecum noemt voor meer dan 1,5 m diepte 40 tot 50 (blz. 789), maar dat is gunstig: gebruik zulke waarden alleen als metingen dat ondersteunen.</li>${r?`<li>Jouw k<sub>s</sub> van ${nf(ks,ks%1?1:0)} komt overeen met een Chézy-waarde van ${nf(r.C,0)} m<sup>½</sup>/s (benedenstrooms).</li>`:''}</ul>`+
+   kop3('Drooglegging')+
+   tabel(['Gebruik','Normale winterafvoer','Hoge afvoer'],[['Grasland','0,85 tot 0,90 m','0,50 tot 0,60 m'],['Bouwland','0,90 tot 1,30 m','0,50 tot 0,60 m']])+
+   '<small>Hoogte van maaiveld boven water, blz. 552. In veenweidegebied wordt hiervan afgeweken om maaivelddaling te beperken (blz. 551).</small>'+
+   kop3('Vuistregels')+'<ul><li>Bij hoge afvoer is de waterdiepte 1,3 tot 1,4 keer zo groot als bij de normale winterafvoer (blz. 555).</li><li>Kleinste profiel: bodembreedte 0,50 m en talud 1 : 1 (blz. 798).</li><li>Bodembreedte is meestal 1 tot 3 keer de waterdiepte bij hoge afvoer (blz. 784).</li><li>Onderhoud met een veegboot vraagt 0,50 m water en 1,50 m bodembreedte (blz. 797).</li><li>Wind stuwt water in ondiepe watergangen meer op dan in diepe (blz. 800).</li></ul>';
+}
+function praktijkD(r,h,rond){
+  $('#duiker .prk').innerHTML=VOOR+(r?kop3('Uitstroomsnelheid zonder bodembescherming')+
+   tabel(['Grondsoort','Hoogstens (m/s)',`Jouw ${nf(r.vmax,2)} m/s`],GROND.map(([n,a,b])=>[n,`${nf(a*1.5,2)} tot ${nf(b*1.5,2)}`,oordeel(r.vmax,a*1.5,b*1.5)]))+
+   '<small>1,5 keer de toelaatbare snelheid in de watergang (blz. 791 en 805).</small>':'')+
+   kop3('Vuistregels')+`<ul><li>Lucht: bijvoorbeeld 10 cm bij normale winterafvoer, zodat drijvend vuil kan passeren. Bij hoge afvoer mag dat minder zijn (blz. 806).</li><li>Leg een ronde duiker 10% van de hoogte in de grond${r&&rond?`, hier ${nf(h*10,0)} cm`:''}, en een rechthoekige 10 cm (blz. 807).</li><li>Gronddekking is vaak 0,50 m (blz. 806). Voor de sterkte onder verkeer wordt 0,70 m genoemd (blz. 944).</li><li>Leg de duiker dieper als het maaiveld of polderpeil nog daalt, zoals in veengebied (blz. 806).</li><li>Doorvaart met een veegboot vraagt 1,50 m breedte en 0,80 m hoogte boven water (blz. 806).</li><li>In vlak gebied telt de opstuwing van duikers achter elkaar grotendeels op. In een voorbeeld bleef bovenstrooms 80% over (blz. 805).</li><li>Opstuwing werkt door over een lengte van ongeveer 2 × opstuwing / verhang. Bij 5 mm en 3 cm/km is dat ruim 300 m (blz. 803).</li><li>De tool rekent een rechte duiker. Een knik van 45 graden geeft ξ = 0,24 tot 0,32 extra, een knik van 90 graden 1,1 tot 1,3 (blz. 811).</li></ul>`+
+   kop3('Ruwheid k<sub>s</sub> van gegolfd staal')+'<p>Geboute platen 30 tot 40. Spiraalgefelst 90 bij kleine buizen, aflopend tot 35 bij de grootste (blz. 809 en 810).</p>';
+}
+function praktijkS(h,q){
+  $('#stuw .prk').innerHTML=VOOR+kop3('Overstorthoogte')+
+   tabel(['Afvoer','Hoogstens',...(h?[`Jouw ${nf(h*100,1)} cm`]:[])],[['Normale winterafvoer',.3],['Hoge afvoer, 1 à 2 dagen per jaar',.5]].map(([n,g])=>[n,`${nf(g*100,0)} cm`,...(h?[h<=g+1e-9?'<span class="goed">voldoet</span>':'<span class="nietgoed">te hoog</span>']:[])]))+
+   '<small>Blz. 821 en 892.</small>'+
+   kop3('Afvoercoëfficiënt m')+tabel(['Kruin','m'],[['Ontwerp, type nog niet bekend','1,1'],['Breed, scherpe hoeken','0,85 tot 0,88'],['Breed, afgeronde hoeken','0,87 tot 0,95'],['Breed, geheel afgerond of gestreken klep','1,13 tot 1,27'],['Scherp, goed belucht','1,11'],['Klepstuw','1,16; vlak liggend 0,92'],['Afgerond, met schuine achterkant','1,30'],['Dakvormig, afgerond','1,37']])+
+   '<small>Blz. 821 en 823.</small>'+
+   kop3('Vuistregels')+`<ul><li>Maak de bodembescherming achter de stuw minstens 6 keer de overstorthoogte lang${h?`, hier ${nf(6*h,1)} m`:''}. In de praktijk is dat 3 tot 30 m (blz. 892).</li><li>Een woelbak achter een vrije overstort is ongeveer half zo diep als de grensdiepte${h?`, hier ${nf(50*Math.cbrt(q*q/9.81),0)} cm`:''} (blz. 889).</li><li>Een brede stuw geeft minder peilstijging, maar is meestal duurder. Een smalle stuw vraagt meer aandacht voor de energie van het vallende water (blz. 892).</li><li>Een automatische stuw kan ongeveer half zo breed zijn als een handbediende (blz. 886).</li></ul>`;
+}
+
+function alles(){
+  const ha=leesGetal($('#opp').value).v;schat=ha>=GRENS.opp[0]&&ha<=GRENS.opp[1]?ha*+$('#norm').value:null;$('#schatQ').textContent=schat?`= ${nf(schat,0)} l/s`:'';$('#neem').disabled=!schat;
+  const q=leesGetal($('#Q').value).v*+$('#Qe').value;
+  $('#Qom').textContent=q>0&&q<=500?`= ${nf(q,3)} m³/s = ${nf(q*1000,0)} l/s = ${nf(q*3600,0)} m³/uur`:'';
+  for(const[id,f]of[['watergang',toonWatergang],['duiker',toonDuiker],['stuw',toonStuw]])
+    try{f()}catch{$(`#${id} .res`).innerHTML=meld(['Met deze invoer lukt de berekening niet. Controleer de getallen.'])}
+  for(const s of document.querySelectorAll('section.kolommen'))s.querySelector('.acties').hidden=!s.querySelector('.res svg');
+}
+document.addEventListener('input',e=>{if('naam'in e.target.dataset)return;if(e.target.id==='s_type')$('#s_m').value=e.target.value;alles()});
+// zet na invoer het getal in gewone notatie, zodat zichtbaar is hoe het gelezen is
+document.addEventListener('change',e=>{if(e.target.matches('input[inputmode]')){const{v}=leesGetal(e.target.value,hoogteveld(e.target.id));if(!isNaN(v)&&/[^\d,-]/.test(e.target.value)&&!/e/.test(String(v)))e.target.value=kort(v)}});
+// Invoer zoals die op de afbeelding en in de tekst komt: [naam, waarde]
+function invoer(sectie){
+  const r=[['Debiet',`${$('#Q').value} ${$('#Qe').selectedOptions[0].text}`]];
+  for(const v of sectie.querySelectorAll('.veld:not([hidden])')){const el=v.querySelector('input,select'),id=el.id;let n=v.querySelector('label').textContent,w=el.value;
+    if(id==='w_mv'&&!(dwars&&$('#w_dwars').open))continue;
+    if(w===''||id==='s_modus'||w==='eigen')continue;
+    if(id==='w_modus'){if(w==='even')r.push(['Peil benedenstrooms','evenwichtsdiepte']);continue}
+    if(id==='w_m'){n='Talud';w='1 : '+w}
+    else if(id==='d_in')w=`ξ = ${w==='std'?($('#d_vorm').value==='rond'?'0,6':'0,5'):kort(w)}`;
+    else if(id==='s_type')w=el.selectedOptions[0].text.replace(/ \(.*/,'');
+    else w=el.tagName==='SELECT'?el.selectedOptions[0].text:`${w} ${v.querySelector('.inv span').textContent.replace('⅓','¹ᐟ³')}`.trim();
+    r.push([n,w])}
+  return r;
+}
+// A5 liggend: 1050 × 740 eenheden (5 per mm), links invoer, rechts uitkomst
+function a5(sectie){
+  const veilig=x=>String(x).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';').replace(/[\u0000-\u001f]/g,' ');
+  const meet=document.createElement('canvas').getContext('2d'),FONT='"Segoe UI",system-ui,Arial,sans-serif';
+  const breed=(x,g,v=400)=>{meet.font=`${v} ${g}px ${FONT}`;return meet.measureText(x).width};
+  const breek=(x,g,max,v)=>{const u=[''];for(const w of x.trim().split(/ +/)){const n=(u[u.length-1]+' '+w).trim();if(breed(n,g,v)<=max||!u[u.length-1])u[u.length-1]=n;else u.push(w)}return u};
+  const uit=[],T=(x,y,s,g=17,o={})=>uit.push(`<text x="${x}" y="${y.toFixed(1)}" style="font-size:${g}px;font-weight:${o.v||400};fill:${o.k||'var(--ink)'};stroke:none" text-anchor="${o.a||'start'}">${veilig(s)}</text>`);
+  const L=(x0,x1,y,k='var(--lijn)',d=1)=>uit.push(`<line x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" stroke="${k}" stroke-width="${d}"/>`);
+  const kleur=el=>el.closest('.goed')||el.querySelector('.goed')?'var(--goed)':el.closest('.nietgoed')||el.querySelector('.nietgoed')?'var(--fout)':'var(--ink)';
+  const naam=sectie.querySelector('[data-naam]').value.trim(),soort=sectie.querySelector('h2').textContent;
+  T(40,52,naam||soort,28,{v:600});if(naam)T(1010,52,soort,20,{a:'end',k:'var(--zacht)'});L(40,1010,70,'var(--water)',2);
+  // links
+  let y=102;T(40,y,'Invoer',18,{v:600});y+=10;
+  const inv=invoer(sectie),rij=Math.min(34,(690-y)/inv.reduce((s,[n,w])=>s+(breed(n,17)+breed(w,17)+14>320?1.75:1),0));
+  for(const[n,w]of inv){const lang=breed(n,17)+breed(w,17)+14>320;y+=rij;T(40,y-9,n,17,{k:'var(--zacht)'});if(lang)y+=rij*.75;T(360,y-9,w,Math.min(17,17*320/breed(w,17)),{a:'end'});L(40,360,y)}
+  let lys=y;
+  // rechts
+  y=102;T(405,y,'Uitkomst',18,{v:600});
+  const kp=[...sectie.querySelectorAll('.uit>div')],kb=605/kp.length;let laag=0;
+  kp.forEach((d,i)=>{const b=d.querySelector('b'),x=405+i*kb;T(x,138,b.textContent,Math.min(26,26*(kb-22)/breed(b.textContent,26,600)),{v:600,k:kleur(b)});const z=breek(d.querySelector('span').textContent,14,kb-14);z.forEach((s,j)=>T(x,158+j*17,s,14,{k:'var(--zacht)'}));laag=Math.max(laag,z.length)});
+  y=158+laag*17;
+  const metDwars=sectie.id==='watergang'&&dwars&&$('#w_dwars').open; // dan lager lengteprofiel, meldingen links, geen tabel
+  const yl=lys+22,fig=teken[sectie.id](520,metDwars?205:undefined),[,fw,fh]=fig.match(/viewBox="0 0 (\S+) (\S+)"/).map(Number),hoog=605*fh/fw;
+  uit.push(fig.replace('<svg ',`<svg x="405" y="${y}" width="605" height="${hoog}" `));y+=hoog+10;
+  let ym=metDwars?yl:y;const xm=metDwars?40:405,gm=metDwars?13:15,rm=gm+4;
+  for(const m of sectie.querySelectorAll('.res .melding,#w_dwars[open] .melding:has(~svg)')){const z=breek('Let op: '+m.textContent,gm,metDwars?304:585),h=z.length*rm+8;uit.push(`<rect x="${xm}" y="${ym}" width="4" height="${h}" fill="var(--fout)"/>`);z.forEach((s,j)=>T(xm+14,ym+gm+3+j*rm,s,gm));ym+=h+8}
+  if(!metDwars)y=ym;
+  // dwarsprofiel in plaats van de tabel, als het blok openstaat
+  if(metDwars){T(405,y+18,'Dwarsprofiel bovenstrooms',16,{v:600});y+=28;const d=dwars.teken(520,(706-y)*520/605),dh=+d.match(/viewBox="0 0 \S+ (\S+)"/)[1];uit.push(d.replace('<svg ',`<svg x="405" y="${y}" width="605" height="${dh*605/520}" `))}
+  // tabel, alleen als die past; bij veel rijen de rijen rond de gekozen maat
+  const tb=sectie.querySelector('.res table'),kopje=tb.parentElement.previousElementSibling;let rijen=[...tb.tBodies[0].rows];
+  if(rijen.length>6){const k=Math.max(0,Math.min(rijen.findIndex(q=>q.className==='kies')-2,rijen.length-5));rijen=rijen.slice(k,k+5)}
+  // kolombreedte naar inhoud; lange koppen lopen over meer regels
+  const schoon=c=>c.textContent.replace(/\u00a0/g,' '),kop=[...tb.tHead.rows[0].cells];
+  const wens=kop.map((c,i)=>Math.max(Math.min(150,breed(schoon(c),15,600)),...rijen.map(q=>Math.min(190,breed(schoon(q.cells[i]),15))))+20),som=wens.reduce((a,b)=>a+b,0),kb2=wens.map(b=>b*605/som),xr=kb2.map((_,i)=>405+kb2.slice(0,i+1).reduce((a,b)=>a+b,0)-6);
+  const cel=(q,v)=>[...q.cells].map((c,i)=>breek(schoon(c),15,kb2[i]-14,v));
+  const alle=[[tb.tHead.rows[0],600],...rijen.map(q=>[q,400])].map(([q,v])=>{const c=cel(q,v);return{q,v,c,h:Math.max(...c.map(z=>z.length))*18+8}}),kh=kopje&&kopje.tagName==='H3'?26:0;
+  const past=()=>y+kh+alle.reduce((s,q)=>s+q.h,0)<=706;
+  while(!past()&&alle.length>4){const k=alle.findIndex(q=>q.q.className==='kies');if(k<0)break;alle.splice(k-1>(alle.length-2)/2?1:alle.length-1,1)}
+  if(!metDwars&&past()){
+    if(kh){T(405,y+18,kopje.textContent,16,{v:600});y+=kh}
+    for(const{q,v,c,h}of alle){if(q.className==='kies')uit.push(`<rect x="405" y="${y}" width="605" height="${h}" fill="var(--water-l)"/>`);c.forEach((z,i)=>z.forEach((s,j)=>T(i?xr[i]:411,y+h-8-(z.length-1-j)*18,s,15,{a:i?'end':'start',v,k:kleur(q.cells[i])})));y+=h;L(405,1010,y)}
+  }
+  T(40,726,`Hydraulica eenvoudig ${VERSIE}, stationair. Indicatief: laat de uitkomst controleren. Gebruik op eigen risico, maker niet aansprakelijk.`,13,{k:'var(--zacht)'});T(1010,726,new Date().toLocaleDateString('nl-NL'),13,{a:'end',k:'var(--zacht)'});
+  const stijl=getComputedStyle(document.documentElement);
+  return`<svg xmlns="http://www.w3.org/2000/svg" width="2480" height="1748" viewBox="0 0 1050 740" preserveAspectRatio="none"><style>text{font:13px "Segoe UI",system-ui,Arial,sans-serif;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}.as{font-size:12px;fill:var(--zacht);stroke:none}</style><rect width="1050" height="740" fill="#fff"/>${uit.join('')}</svg>`.replace(/var\((--[\w-]+)\)/g,(_,v)=>stijl.getPropertyValue(v).trim());
+}
+const png=svg=>new Promise((ja,nee)=>{const im=new Image();im.onerror=()=>nee(new Error('beeld'));im.onload=()=>{const c=document.createElement('canvas');c.width=2480;c.height=1748;c.getContext('2d').drawImage(im,0,0,2480,1748);c.toBlob(b=>b?ja(b):nee(new Error('png')),'image/png')};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+const meldOp=(knop,tekst)=>{if(!knop.dataset.oud)knop.dataset.oud=knop.textContent;knop.textContent=tekst;setTimeout(()=>{knop.textContent=knop.dataset.oud},2500)};
+async function kopieerBeeld(knop){
+  const s=knop.closest('section');let b;
+  try{b=png(a5(s));await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);meldOp(knop,'Gekopieerd, plak met Ctrl+V')}
+  catch{try{const a=document.createElement('a');a.href=URL.createObjectURL(await b);a.download=`${s.id}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);meldOp(knop,'Opgeslagen als PNG')}catch{meldOp(knop,'Afbeelding maken lukt niet')}}
+}
+async function kopieer(knop,txt){
+  let ok=true;
+  try{await navigator.clipboard.writeText(txt)}catch{const a=document.createElement('textarea');a.value=txt;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}
+  meldOp(knop,ok?'Gekopieerd':'Kopiëren lukt niet in deze browser');
+}
+document.addEventListener('click',e=>{
+  const t=e.target.dataset;
+  if(t.tab){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b===e.target));for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!==t.tab}
+  if('kopieer'in t){
+    const s=e.target.closest('section'),naam=s.querySelector('[data-naam]').value.trim(),r=[s.querySelector('h2').textContent+(naam?': '+naam:''),...invoer(s).map(q=>q.join(': '))];
+    r.push('','Uitkomst');for(const m of s.querySelectorAll('.res .melding,#w_dwars[open] .melding:has(~svg)'))r.push('Let op: '+m.textContent);
+    for(const d of s.querySelectorAll('.uit div'))r.push(`${d.querySelector('b').textContent} ${d.querySelector('span').textContent}`);
+    if(s.id==='watergang'&&dwars&&$('#w_dwars').open){r.push(`${nf(dwars.A,2)} m² nat oppervlak bovenstrooms`);if(dwars.droog!==null)r.push(`${nf(dwars.droog,2)} m drooglegging bovenstrooms`)}
+    r.push('',`Hydraulica eenvoudig ${VERSIE}. Indicatief: reken de uitkomst na of laat een hydroloog die controleren. Gebruik op eigen risico, maker niet aansprakelijk.`);
+    kopieer(e.target,r.join('\n'));
+  }
+  if('beeld'in t)kopieerBeeld(e.target);
+  if('verhang'in t&&lijst)kopieer(e.target,[['Afstand vanaf benedenstrooms (m)','Bodemhoogte (m NAP)','Waterstand (m NAP)'],...lijst.map(p=>[nf(p.x,2),nap(p.zb),nap(p.z)])].map(r=>r.join('\t')).join('\n'));
+  if(e.target.id==='neem'&&schat){$('#Qe').value='0.001';$('#Q').value=String(+schat.toFixed(1)).replace('.',',');alles()}
+});
+$('#versie').textContent=VERSIE;
+alles();
+</script>
+</body>
+</html>
