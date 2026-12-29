@@ -2,6 +2,8 @@
 
 Reken snel een watergang, duiker of stuw door. Gratis, zonder installatie of account.
 
+**[Open de tool](https://hulsterhydrology.github.io/hydraulica-eenvoudig/)**
+
 - **Watergang:** waterstand, verval, verhang en stroomsnelheid, met optioneel dwarsprofiel en drooglegging.
 - **Duiker:** opstuwing, lucht en stroomsnelheid, met een vergelijking van andere maten.
 - **Stuw:** waterstand, benodigde breedte of benodigde kruinhoogte.
@@ -10,7 +12,7 @@ De uitkomst is met één klik te kopiëren als A5-afbeelding voor in een rapport
 
 ## Gebruiken
 
-Download `hydraulica_eenvoudig.html` en dubbelklik erop. Het bestand opent in je browser en werkt ook zonder internet. Je invoer wordt nergens naartoe gestuurd.
+Open de link hierboven. Liever offline? Download `hydraulica_eenvoudig.html` en dubbelklik erop. Je invoer wordt nergens naartoe gestuurd.
 
 ## Disclaimer en aansprakelijkheid
 
