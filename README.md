@@ -1,8 +1,8 @@
-# Hydraulica eenvoudig
+# Rekenhulp watersysteem eenvoudig
 
-Reken snel een watergang, duiker of stuw door. Gratis, zonder installatie of account.
+Handig hulpmiddel bij het ontwerpen van een watersysteem: reken snel een watergang, duiker of stuw door, en zie meteen wat er verandert bij bijvoorbeeld een ander debiet. Gratis, zonder installatie of account.
 
-**[Open de tool](https://hulsterhydrology.github.io/hydraulica-eenvoudig/)**
+**[Open de tool](https://hulsterhydrology.github.io/rekenhulp-watersysteem-eenvoudig/)**
 
 - **Watergang:** waterstand, verval, verhang en stroomsnelheid, met optioneel dwarsprofiel en drooglegging.
 - **Duiker:** opstuwing, lucht en stroomsnelheid, met een vergelijking van andere maten.
@@ -12,7 +12,7 @@ De uitkomst is met één klik te kopiëren als A5-afbeelding voor in een rapport
 
 ## Gebruiken
 
-Open de link hierboven. Liever offline? Download `hydraulica_eenvoudig.html` en dubbelklik erop. Je invoer wordt nergens naartoe gestuurd.
+Open de link hierboven. Liever offline? Download `rekenhulp_watersysteem_eenvoudig.html` en dubbelklik erop. Je invoer wordt nergens naartoe gestuurd.
 
 ## Disclaimer en aansprakelijkheid
 

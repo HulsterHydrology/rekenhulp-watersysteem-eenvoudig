@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- Hydraulica eenvoudig. Copyright (c) 2026 Niels de Hulster, Hulster Hydrology. MIT-licentie: https://opensource.org/license/mit. Zonder garantie; de maker is niet aansprakelijk. -->
+<!-- Rekenhulp watersysteem eenvoudig. Copyright (c) 2026 Niels de Hulster, Hulster Hydrology. MIT-licentie: https://opensource.org/license/mit. Zonder garantie; de maker is niet aansprakelijk. -->
 <html lang="nl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hydraulica eenvoudig</title>
+<title>Rekenhulp watersysteem eenvoudig</title>
 <style>
 :root{--ink:#1c2b33;--zacht:#5a6b74;--lijn:#d5dde0;--vlak:#f4f7f7;--water:#2f7fa8;--water-l:#cfe5ef;--grond:#a58a63;--grond-l:#e9dfcf;--goed:#22704a;--fout:#b3402a}
 *{box-sizing:border-box}
@@ -68,7 +68,7 @@ footer{max-width:1100px;margin:36px auto 0;padding:0 20px 24px}footer p{border-t
 </head>
 <body>
 <header>
-<h1>Hydraulica eenvoudig</h1>
+<h1>Rekenhulp watersysteem eenvoudig</h1>
 <p class="zacht">Stationaire berekening van één watergang, duiker of stuw.</p>
 <p class="let"><b>Indicatief.</b> Reken de uitkomst altijd na, of vraag een hydroloog of die klopt. Gebruik is op eigen risico; de maker is niet aansprakelijk.</p>
 <div class="debiet"><label for="Q">Debiet</label>
@@ -552,7 +552,7 @@ function a5(sectie){
     if(kh){T(405,y+18,kopje.textContent,16,{v:600});y+=kh}
     for(const{q,v,c,h}of alle){if(q.className==='kies')uit.push(`<rect x="405" y="${y}" width="605" height="${h}" fill="var(--water-l)"/>`);c.forEach((z,i)=>z.forEach((s,j)=>T(i?xr[i]:411,y+h-8-(z.length-1-j)*18,s,15,{a:i?'end':'start',v,k:kleur(q.cells[i])})));y+=h;L(405,1010,y)}
   }
-  T(40,726,`Hydraulica eenvoudig ${VERSIE}, stationair. Indicatief: laat de uitkomst controleren. Gebruik op eigen risico, maker niet aansprakelijk.`,13,{k:'var(--zacht)'});T(1010,726,new Date().toLocaleDateString('nl-NL'),13,{a:'end',k:'var(--zacht)'});
+  T(40,726,`Rekenhulp watersysteem eenvoudig ${VERSIE}, stationair. Indicatief: laat de uitkomst controleren. Gebruik op eigen risico, maker niet aansprakelijk.`,13,{k:'var(--zacht)'});T(1010,726,new Date().toLocaleDateString('nl-NL'),13,{a:'end',k:'var(--zacht)'});
   const stijl=getComputedStyle(document.documentElement);
   return`<svg xmlns="http://www.w3.org/2000/svg" width="2480" height="1748" viewBox="0 0 1050 740" preserveAspectRatio="none"><style>text{font:13px "Segoe UI",system-ui,Arial,sans-serif;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}.as{font-size:12px;fill:var(--zacht);stroke:none}</style><rect width="1050" height="740" fill="#fff"/>${uit.join('')}</svg>`.replace(/var\((--[\w-]+)\)/g,(_,v)=>stijl.getPropertyValue(v).trim());
 }
@@ -576,7 +576,7 @@ document.addEventListener('click',e=>{
     r.push('','Uitkomst');for(const m of s.querySelectorAll('.res .melding,#w_dwars[open] .melding:has(~svg)'))r.push('Let op: '+m.textContent);
     for(const d of s.querySelectorAll('.uit div'))r.push(`${d.querySelector('b').textContent} ${d.querySelector('span').textContent}`);
     if(s.id==='watergang'&&dwars&&$('#w_dwars').open){r.push(`${nf(dwars.A,2)} m² nat oppervlak bovenstrooms`);if(dwars.droog!==null)r.push(`${nf(dwars.droog,2)} m drooglegging bovenstrooms`)}
-    r.push('',`Hydraulica eenvoudig ${VERSIE}. Indicatief: reken de uitkomst na of laat een hydroloog die controleren. Gebruik op eigen risico, maker niet aansprakelijk.`);
+    r.push('',`Rekenhulp watersysteem eenvoudig ${VERSIE}. Indicatief: reken de uitkomst na of laat een hydroloog die controleren. Gebruik op eigen risico, maker niet aansprakelijk.`);
     kopieer(e.target,r.join('\n'));
   }
   if('beeld'in t)kopieerBeeld(e.target);

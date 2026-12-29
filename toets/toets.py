@@ -1,4 +1,4 @@
-"""Onafhankelijke toets van de rekenkern in hydraulica_eenvoudig.html.
+"""Onafhankelijke toets van de rekenkern in rekenhulp_watersysteem_eenvoudig.html.
 De kern draait in Node; Python rekent dezelfde gevallen na met een andere methode
 (numerieke doorsneden, differentiaalvergelijking met scipy, handformules).
 Nodig: Node.js en Python met numpy en scipy. Draaien: python toets/toets.py"""
@@ -7,7 +7,7 @@ import numpy as np
 from scipy.integrate import solve_ivp, quad
 from scipy.optimize import brentq
 G = 9.81
-html = pathlib.Path(__file__).parent.parent.joinpath("hydraulica_eenvoudig.html").read_text(encoding="utf-8")
+html = pathlib.Path(__file__).parent.parent.joinpath("rekenhulp_watersysteem_eenvoudig.html").read_text(encoding="utf-8")
 kern = re.search(r'<script id="kern">(.*?)</script>', html, re.S).group(1)
 def js(exprs):
     code = kern + "\nconst H=Hydro;console.log(JSON.stringify([" + ",\n".join(exprs) + "]))"
